@@ -1,0 +1,9 @@
+{
+  "name": "ReportKit",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/0n26/ReportKit",
+  "description": "In-game bug reports for R.E.P.O. mods: hotkey, description, preview, one-click send. Library for mod authors. Stage 0 skeleton, sends nothing yet.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}
