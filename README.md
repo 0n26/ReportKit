@@ -6,7 +6,7 @@ click — no GitHub account, no hunting for `LogOutput.log`.
 
 > Status: **stage 0 skeleton (v0.1.0)**. The hotkey and confirmation
 > window work, but nothing is sent anywhere yet. Sending, the backend
-> and mod integrations are the next stages — see the roadmap below.
+> and mod integrations are in development.
 
 ## How it will work
 
@@ -58,58 +58,6 @@ public class TruckRetry : BaseUnityPlugin
 
 Requires BepInExPack for R.E.P.O. with `HideManagerGameObject = true`
 under `[Chainloader]` in `BepInEx/config/BepInEx.cfg`.
-
-## Architecture
-
-ReportKit is modular from day one: new features are new modules
-behind core contracts, not edits to existing code. Dependencies point
-at the contracts in `Core/`; modules never reference each other.
-
-```
-ReportKitPlugin          composition root: wires everything, nothing else
-Core/
-  ReportKitApi           public registration API for mod authors
-  ModRegistry            registered mods (thread-safe, idempotent)
-  ReportMod              one registered mod
-  ReportDraft            report being assembled (mod, description, sections)
-  Contracts              IReportTrigger / IReportDataCollector /
-                         IReportScrubber / IReportTransport
-  ReportPipeline         draft -> collectors -> scrubber -> transport
-Modules/
-  Triggers/              HotkeyTrigger (F9); auto-send trigger later
-  Ui/                    ReportWindow (IMGUI confirmation window)
-  Collection/            log tail / versions / plugin list collectors
-  Privacy/               scrubber: Steam IDs, names, paths, IPs
-  Transport/             NullTransport (stage 0); HTTP to Worker later
-```
-
-Adding a feature means implementing one contract and registering the
-module in the composition root (`ReportKitPlugin.Awake`):
-
-- new report data → new `IReportDataCollector` (its `PreviewLine`
-  appears in the confirmation window automatically);
-- new way to start a report → new `IReportTrigger`;
-- new delivery channel → new `IReportTransport`.
-
-The backend mirrors this split later: intake, routing and delivery
-are separate Worker modules behind the same report contract.
-
-## Roadmap
-
-- [x] **Stage 0** — skeleton: registration API, hotkey, confirmation
-  window with description and preview. Sends nothing.
-- [ ] **Stage 1** — report collection and privacy scrubber, tested on
-  real logs.
-- [ ] **Stage 2** — backend: report intake, mod registration and keys,
-  rate limits, deduplication, moderation queue, web admin, Discord
-  webhook notifications.
-- [ ] **Stage 3** — delivery: approved reports become GitHub issues;
-  server-side storage mode.
-- [ ] **Stage 4** — integration into LateJoinRevived and TruckRetry,
-  Thunderstore publication as a dependency package.
-- [ ] **Stage 5** — live end-to-end test from the game to an issue.
-
-Design decisions are recorded in [PLAN.md](PLAN.md) (Russian).
 
 ## Building from source
 
